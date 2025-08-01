@@ -1,0 +1,13 @@
+  apiVersion: v1
+  kind: Service
+  metadata:
+    name: toktik-websocket
+  spec:
+    selector:
+      app: toktik-app
+      tier: websocket
+      track: stable
+    ports:
+      - protocol: TCP
+        port: 80
+        targetPort: 3000

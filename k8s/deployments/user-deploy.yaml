@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-user
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-app
+      tier: backend
+      track: stable
+      service: user
+  template:
+    metadata:
+      labels:
+        app: toktik-app
+        tier: backend
+        track: stable
+        service: user
+    spec:
+      containers:
+        - name: user-service
+          image: ghcr.io/peter-parit/p2-toktik-user-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: UMS_DB_IP
+              value: "mariadb"
+            - name: UMS_DB_NAME
+              value: "toktik"
+            - name: UMS_DB_USER
+              value: "dev"
+            - name: SPRING_DATA_REDIS_HOST
+              value: "redis"
+            - name: SPRING_DATA_REDIS_PORT
+              value: "6379"
+            - name: UMS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: UMS_DB_PASSWORD
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: MARIADB_ROOT_PASSWORD
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1
+      imagePullSecrets:
+        - name: ghcr-auth

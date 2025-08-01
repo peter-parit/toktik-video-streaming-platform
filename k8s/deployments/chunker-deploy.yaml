@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-chunker
+  labels:
+    app: toktik-chunker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-chunker
+  template:
+    metadata:
+      labels:
+        app: toktik-chunker
+    spec:
+      containers:
+      - name: chunker
+        image: ghcr.io/peter-parit/p2-toktik-chunker:latest
+        envFrom:
+        - configMapRef:
+            name: toktik-config
+        - secretRef:
+            name: env-secret
+      imagePullSecrets:
+      - name: ghcr-auth

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-websocket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: toktik-app
+      tier: websocket
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: toktik-app
+        tier: websocket
+        track: stable
+    spec:
+      containers:
+        - name: websocket
+          image: ghcr.io/peter-parit/p2-toktik-ws-service:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: REDIS_SERVER
+              value: "redis://redis:6379"
+            - name: JWT_SECRET_KEY
+              value: "d534f65442bdd2c127b5f67e2cffc7b347ef57ae0a8f4a7235e31c50090c2b90"
+      imagePullSecrets:
+        - name: ghcr-auth

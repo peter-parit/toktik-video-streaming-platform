@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: toktik-websocket-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/service.sticky.cookie: "true"
+    traefik.ingress.kubernetes.io/service.sticky.cookie.name: "sticky_id"
+    traefik.ingress.kubernetes.io/service.sticky.cookie.httponly: "false"
+    traefik.ingress.kubernetes.io/service.sticky.cookie.secure: "false"
+    traefik.ingress.kubernetes.io/service.sticky.cookie.samesite: "lax"
+    traefik.ingress.kubernetes.io/router.middlewares: default-websocket-mware-1@kubernetescrd
+spec:
+  ingressClassName: traefik-1
+  rules:
+  - http:
+      paths:
+      - path: /socket.io
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-websocket
+            port:
+              number: 80

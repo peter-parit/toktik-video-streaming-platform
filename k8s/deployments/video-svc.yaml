@@ -1,0 +1,15 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: toktik-video
+spec:
+  selector:
+    app: toktik-app
+    tier: backend
+    track: stable
+    service: video
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

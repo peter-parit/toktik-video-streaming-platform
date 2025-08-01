@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-converter
+  labels:
+    app: toktik-converter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-converter
+  template:
+    metadata:
+      labels:
+        app: toktik-converter
+    spec:
+      containers:
+      - name: converter
+        image: ghcr.io/peter-parit/p2-toktik-converter:latest
+        envFrom:
+        - configMapRef:
+            name: toktik-config
+        - secretRef:
+            name: env-secret
+      imagePullSecrets:
+      - name: ghcr-auth

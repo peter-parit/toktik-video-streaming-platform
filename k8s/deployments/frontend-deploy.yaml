@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-app
+      tier: frontend
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: toktik-app
+        tier: frontend
+        track: stable
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/peter-parit/p2-toktik-frontend:latest
+          ports:
+            - containerPort: 8080
+      imagePullSecrets:
+        - name: ghcr-auth

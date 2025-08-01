@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-flask
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-flask
+  template:
+    metadata:
+      labels:
+        app: toktik-flask
+    spec:
+      containers:
+        - name: flask
+          image: ghcr.io/peter-parit/p2-toktik-flask:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: toktik-config
+      imagePullSecrets:
+        - name: ghcr-auth

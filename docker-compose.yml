@@ -1,0 +1,121 @@
+# networks
+networks:
+  redis-network:
+# services
+services:
+## jaeger for monitoring
+## database
+  mariadb:
+    image: mariadb:11.7.2
+    container_name: mariadb
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_PASSWORD: devpass
+      MYSQL_USER: dev
+      MYSQL_DATABASE: toktik
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb -uroot -prootpass -e 'SELECT 1;'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    ports:
+      - "3306:3306"
+    networks:
+      - redis-network
+  
+  redis:
+    image: redis:8
+    container_name: redis
+    networks:
+      - redis-network
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  flask:
+    build:
+      context: ./backend-services/workers
+      dockerfile: app.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./backend-services/workers:/app
+    depends_on:
+      - redis
+    networks:
+      - redis-network
+
+  chunker:
+    build:
+      context: ./backend-services/workers
+      dockerfile: chunker.Dockerfile
+    restart: unless-stopped
+    env_file: ./backend-services/workers/.env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./backend-services/workers:/app
+    depends_on:
+      - redis
+    networks:
+      - redis-network
+
+  converter:
+    build:
+      context: ./backend-services/workers
+      dockerfile: converter.Dockerfile
+    restart: unless-stopped
+    env_file: ./backend-services/workers/.env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./backend-services/workers:/app
+    depends_on:
+      - redis
+    networks:
+      - redis-network
+
+  thumbnail:
+    build:
+      context: ./backend-services/workers
+      dockerfile: thumbnail.Dockerfile
+    restart: unless-stopped
+    env_file: ./backend-services/workers/.env
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./backend-services/workers:/app
+    depends_on:
+      - redis
+    networks:
+      - redis-network
+    
+## thumbnail worker
+## volumes
+volumes:
+  mariadb_data:
+  redis_data:

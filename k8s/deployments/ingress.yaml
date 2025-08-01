@@ -1,0 +1,74 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: toktik-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik-1
+  rules:
+  - http:
+      paths:
+      - path: /api/r2
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-video
+            port:
+              number: 80
+      - path: /api/video
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-video
+            port:
+              number: 80
+      - path: /api/likes
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-video
+            port:
+              number: 80   
+      - path: /api/comments
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-video
+            port:
+              number: 80  
+      - path: /api/notification
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-video
+            port:
+              number: 80
+      - path: /api/user
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-user
+            port:
+              number: 80
+      - path: /process-video
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-flask
+            port:
+              number: 80
+      - path: /socket.io
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-websocket
+            port:
+              number: 80
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: toktik-frontend
+            port:
+              number: 80

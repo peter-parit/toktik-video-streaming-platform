@@ -1,0 +1,9 @@
+apiVersion: v1
+data:
+  .dockerconfigjson: eyJhdXRocyI6eyJnaGNyLmlvIjp7InVzZXJuYW1lIjoicGV0ZXItcGFyaXQiLCJwYXNzd29yZCI6ImdocF9EMjJPMTJ1RHNjTWliamdKVnVTeDlzelEyRGZvZTMzNjRsa0YiLCJhdXRoIjoiY0dWMFpYSXRjR0Z5YVhRNloyaHdYMFF5TWs4eE1uVkVjMk5OYVdKcVowcFdkVk40T1hONlVUSkVabTlsTXpNMk5HeHJSZz09In19fQ==
+kind: Secret
+metadata:
+  creationTimestamp: null
+  name: ghcr-auth
+  namespace: default
+type: kubernetes.io/dockerconfigjson

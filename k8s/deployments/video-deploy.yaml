@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-video
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-app
+      tier: backend
+      track: stable
+      service: video
+  template:
+    metadata:
+      labels:
+        app: toktik-app
+        tier: backend
+        track: stable
+        service: video
+    spec:
+      containers:
+        - name: video-service
+          image: ghcr.io/peter-parit/p2-toktik-video-service:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: UMS_DB_IP
+              value: "mariadb"
+            - name: UMS_DB_NAME
+              value: "toktik"
+            - name: UMS_DB_USER
+              value: "dev"
+            - name: SPRING_DATA_REDIS_HOST
+              value: "redis"
+            - name: SPRING_DATA_REDIS_PORT
+              value: "6379"
+            - name: SERVER_PORT
+              value: "8080"
+            - name: flask.service.url
+              value: "http://toktik-flask"
+            - name: UMS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: UMS_DB_PASSWORD
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: MARIADB_ROOT_PASSWORD
+            - name: R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: R2_ACCESS_KEY_ID
+            - name: R2_ACCOUNT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: R2_ACCOUNT_ID
+            - name: R2_SECRET_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: env-secret
+                  key: R2_SECRET_ACCESS_KEY
+      imagePullSecrets:
+        - name: ghcr-auth

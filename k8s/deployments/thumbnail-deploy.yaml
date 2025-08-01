@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toktik-thumbnail
+  labels:
+    app: toktik-thumbnail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: toktik-thumbnail
+  template:
+    metadata:
+      labels:
+        app: toktik-thumbnail
+    spec:
+      containers:
+      - name: thumbnail
+        image: ghcr.io/peter-parit/p2-toktik-thumbnail-extractor:latest
+        envFrom:
+        - configMapRef:
+            name: toktik-config
+        - secretRef:
+            name: env-secret
+      imagePullSecrets:
+      - name: ghcr-auth
